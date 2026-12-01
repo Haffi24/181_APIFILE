@@ -43,7 +43,11 @@ async function create(req, res) {
     });
 
     if (genre_ids) {
-      const parsedGenreIds = Array.isArray(genre_ids) ? genre_ids : JSON.parse(genre_ids);
+      const parsedGenreIds = Array.isArray(genre_ids)
+        ? genre_ids
+        : typeof genre_ids === "string" && genre_ids.startsWith("[")
+          ? JSON.parse(genre_ids)
+          : [Number(genre_ids)];
       const genres = await Genre.findAll({
         where: { id: parsedGenreIds }
       });
@@ -84,15 +88,22 @@ async function update(req, res) {
       return res.status(404).json({ message: "Komik tidak ditemukan." });
     }
 
+    const gambar = req.file ? req.file.filename : komik.gambar;
+
     await komik.update({
       judul,
       sinopsis,
       tahun_terbit,
-      penulis_id
+      penulis_id,
+      gambar
     });
 
     if (genre_ids) {
-      const parsedGenreIds = Array.isArray(genre_ids) ? genre_ids : JSON.parse(genre_ids);
+      const parsedGenreIds = Array.isArray(genre_ids)
+        ? genre_ids
+        : typeof genre_ids === "string" && genre_ids.startsWith("[")
+          ? JSON.parse(genre_ids)
+          : [Number(genre_ids)];
       const genres = await Genre.findAll({
         where: { id: parsedGenreIds }
       });
